@@ -10,7 +10,7 @@ WEDLY 모든 앱(ERP·일루아·하이브·랩·공용 UI 꾸러미 …)이 함
 | --- | --- | --- |
 | `wedly/require-disable-reason` | `eslint-disable` 주석에 ` -- 이유`(공백 뺀 다섯 글자 이상)를 적게 해요 | 이유 없이 끈 주석은 왜 껐는지 몰라 지우지도 못하고, 같은 줄을 베낀 새 코드가 같은 실수를 들여와요 |
 | `wedly/require-disable-expiry` | `eslint-disable` 주석 끝에 `(만료 YYYY-MM-DD, 승인 이름)` 을 적게 해요(만료는 오늘에서 1년 안, 지난 날짜는 막지 않아요) | 언제까지 둘지, 누가 허락했는지 없는 예외는 영구로 남아요 |
-| `wedly/no-shared-deep-import` | `@wedly/*` 꾸러미의 `src`·`dist`·`node_modules` 안쪽 파일을 직접 가져오지 못하게 해요 | 꾸러미가 폴더를 바꾸면 그 꾸러미를 쓰는 앱이 운영에서만 깨져요 |
+| `wedly/no-shared-deep-import` | `@wedly/*` 꾸러미의 `src`·`dist`·`node_modules` 안쪽 파일과 디자인 키트 폴더(`@wedly/ui-shared/boardui`·`/sources`)를 직접 가져오지 못하게 해요. 디자인 부품은 `@wedly/ui-shared/design/<역할>` 로 가져와요 | 꾸러미가 폴더를 바꾸면 그 꾸러미를 쓰는 앱이 운영에서만 깨지고, 키트를 직접 부른 화면은 새 디자인이 와도 옛 모양으로 남아요 |
 | `wedly/no-double-cast` | `x as unknown as T` 같은 이중 타입 단언을 막아요 | 컴파일러의 검사를 통째로 꺼서, 모양이 틀린 값이 운영에서야 터져요 |
 | `wedly/no-weak-assertion` | 시험의 `toBeDefined()`·`toBeTruthy()`·인자 없는 `.not.toThrow()` 같은 약한 확인을 막아요 | 값이 무엇이든 통과해서 고장 난 코드도 초록불이 돼요 |
 | `no-console` (ESLint 기본 규칙) | `console.log`·`info`·`debug` 를 막아요(`warn`·`error` 는 허용) | 운영 로그에 값이 섞여 나가고 어디서 찍었는지 찾기 어려워요 |
@@ -53,6 +53,12 @@ WEDLY 모든 앱(ERP·일루아·하이브·랩·공용 UI 꾸러미 …)이 함
    ```
 
 `wedly.preset()` 은 옵션 없이 부르면 `wedly.configs.recommended` 와 같아요.
+
+디자인 키트가 들어 있는 꾸러미(`@wedly/ui-shared`)와 키트 원본을 보여 주는 전시 화면은 키트를 직접 불러야 해요. 그런 폴더만 묶음 **뒤에서** 꺼 주세요. 저장소 전체에서 끄면 일반 화면이 키트를 직접 불러도 막지 못해요.
+
+```js
+{ files: ["src/boardui/**", "src/sources/**"], rules: { "wedly/no-shared-deep-import": "off" } },
+```
 
 ## ESLint 8 앱에 붙이기
 

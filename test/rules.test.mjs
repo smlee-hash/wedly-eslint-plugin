@@ -144,6 +144,14 @@ tester.run("no-shared-deep-import", noSharedDeepImport, {
     통과('export const load = () => import("@wedly/ui-shared/ui");'),
     통과('const c = require("@wedly/ui-shared/ui");'),
     통과('import c = require("@wedly/ui-shared/ui");'),
+    // 디자인 고정 입구 — 키트가 바뀌어도 그대로인 주소
+    통과('import { WedlyDesignProvider } from "@wedly/ui-shared/design";'),
+    통과('import { DataTable } from "@wedly/ui-shared/design/data-table";'),
+    통과('import "@wedly/ui-shared/design/styles.css";'),
+    // 키트 이름으로 시작할 뿐인 주소와 다른 꾸러미의 같은 낱말은 키트 안쪽이 아니다
+    통과('import a from "@wedly/ui-shared/boardui-guide";'),
+    통과('import a from "@wedly/ui-shared/design/sources";'),
+    통과('import a from "@wedly/policy-match-shared/sources/list";'),
     // 낱말이 그저 src·dist 로 시작할 뿐인 주소, 다른 범위·상대 주소
     통과('import a from "@wedly/srcish/thing";'),
     통과('import a from "@wedly/ui-shared/distant";'),
@@ -179,6 +187,16 @@ tester.run("no-shared-deep-import", noSharedDeepImport, {
     // require, import = require
     지적('const c = require("@wedly/x/node_modules/c");', { messageId: "deepImport", type: "Literal" }),
     지적('import c = require("@wedly/x/src/c");', { messageId: "deepImport", type: "Literal" }),
+    // 디자인 키트 안쪽 — package.json 에 열려 있어도 막고, 고정 입구로 안내한다
+    지적('import { Button } from "@wedly/ui-shared/boardui";', { messageId: "kitImport", type: "Literal" }),
+    지적('import { Button } from "@wedly/ui-shared/boardui/components/base/button";', { messageId: "kitImport", type: "Literal" }),
+    지적('import "@wedly/ui-shared/boardui/styles/globals.css";', { messageId: "kitImport", type: "Literal" }),
+    지적('import type { P } from "@wedly/ui-shared/sources/shadcn/button";', { messageId: "kitImport", type: "Literal" }),
+    지적('export * from "@wedly/ui-shared/sources/shadcn";', { messageId: "kitImport", type: "Literal" }),
+    지적('export const load = () => import("@wedly/ui-shared/boardui/components/base/tabs");', { messageId: "kitImport", type: "Literal" }),
+    지적('const c = require("@wedly/ui-shared/boardui/wedly-wrappers");', { messageId: "kitImport", type: "Literal" }),
+    // src 를 거쳐 키트로 들어가면 한 번만 세고, 갈 곳(고정 입구)을 알려 준다
+    지적('import { Button } from "@wedly/ui-shared/src/boardui/components/base/button";', { messageId: "kitImport", type: "Literal" }),
     // 한 글에 둘이면 둘 다 센다
     지적(
       'import { a } from "@wedly/x/src/a";\nconst b = require("@wedly/x/dist/b");',
